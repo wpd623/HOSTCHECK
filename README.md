@@ -157,6 +157,7 @@ hostcheck-release/
 - No telemetry, no external network requests, no report uploads.
 - History and reports are stored in the program directory by default; `data/` and `hostcheck-report.json` are ignored by Git.
 - The online demo is a static page using built-in sample data and does not access real system information.
+- To report a security issue privately, see [SECURITY.md](SECURITY.md).
 
 ## FAQ
 
