@@ -25,11 +25,14 @@ def build_report(snap, findings, hits, version, mode="live（真实采集）"):
     score, level = score_and_level(findings)
     counts = {"high": 0, "medium": 0, "low": 0, "info": 0}
     checked = skipped = 0
+    not_applicable = 0
     for h in hits:
         if h.get("implemented"):
             checked += 1
         else:
             skipped += 1
+        if h.get("status") == "not-applicable":
+            not_applicable += 1
     for f in findings:
         sev = f.get("severity", "")
         if sev in ("high", "medium", "low"):
@@ -73,6 +76,7 @@ def build_report(snap, findings, hits, version, mode="live（真实采集）"):
             "bySeverity": counts,
             "checkedRules": checked,
             "skippedRules": skipped,
+            "notApplicableRules": not_applicable,
             "baseScore": BASE_SCORE,
         },
         "findings": findings,
@@ -101,6 +105,12 @@ def format_text(rep, con=False):
         lines.append("规则：已执行 %d 条，跳过 %d 条（未实现，不计分）" % (rep["summary"]["checkedRules"], rep["summary"]["skippedRules"]))
     else:
         lines.append("规则：%d 条全部执行（真实采集与判定）" % rep["summary"]["checkedRules"])
+    not_applicable = [x for x in rep["ruleHits"] if x.get("status") == "not-applicable"]
+    if not_applicable:
+        lines.append("")
+        lines.append("不适用当前系统的规则（未检测、不计分）：")
+        for x in not_applicable:
+            lines.append("  %s %s：%s" % (x["rule"], x["name"], x.get("note", "")))
     lines.append("")
     lt = "综合评分：%d / 100（%s）" % (rep["score"], rep["level"])
     lines.append(c("31;1", lt) if rep["score"] < 75 else c("32;1", lt))

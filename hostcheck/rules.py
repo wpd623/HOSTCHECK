@@ -58,8 +58,8 @@ ALL = [
     },
     {
         "id": "R-07", "cat": "remote", "sev": "medium", "name": "远程桌面与放行规则",
-        "source": "Terminal Server 注册表 fDenyTSConnections + 防火墙规则注册表",
-        "desc": "fDenyTSConnections=0（允许远程桌面）时命中；若入站规则同时放行 TCP 3389，写入同一发现的证据并在标题中体现。",
+        "source": "Windows EditionID + Terminal Server 注册表 fDenyTSConnections + 防火墙规则注册表",
+        "desc": "Windows 家庭版（Core、CoreSingleLanguage、CoreCountrySpecific、CoreN）不提供远程桌面主机功能，本规则标记为不适用并跳过；其他版本以及 EditionID 为空或未知时，fDenyTSConnections=0（允许远程桌面）时命中，若入站规则同时放行 TCP 3389，写入同一发现的证据并在标题中体现。",
         "attack": "T1021.001", "implemented": True, "skipNote": "",
     },
     {

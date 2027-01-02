@@ -252,6 +252,7 @@ function buildOfflineReportHTML(rep, digest) {
   var lv = rep.level || (typeof levelOf === 'function' ? levelOf(score).t : '');
   var checked = rep.summary && rep.summary.checkedRules !== undefined ? rep.summary.checkedRules : '—';
   var skipped = rep.summary && rep.summary.skippedRules !== undefined ? rep.summary.skippedRules : 0;
+  var notApplicable = rep.summary && rep.summary.notApplicableRules !== undefined ? rep.summary.notApplicableRules : 0;
   var generatedAt = new Date().toLocaleString('zh-CN', { hour12: false });
   var blocks = findings.length ? findings.map(offlineFindingHTML).join('') :
     '<div class="empty">本次报告中未记录需要列出的发现。</div>';
@@ -285,7 +286,7 @@ function buildOfflineReportHTML(rep, digest) {
       '<div class="card"><em>综合评分</em><b class="score">' + htmlEsc(score) + ' / 100</b></div>' +
       '<div class="card"><em>等级</em><b>' + htmlEsc(lv || '—') + '</b></div>' +
       '<div class="card"><em>发现数</em><b>' + findings.length + ' 项</b></div>' +
-      '<div class="card"><em>规则执行</em><b>' + htmlEsc(checked) + ' 条' + (skipped ? ' · 跳过 ' + skipped : ' · 无跳过') + '</b></div>' +
+      '<div class="card"><em>规则执行</em><b>' + htmlEsc(checked) + ' 条' + (skipped ? ' · 未实现 ' + skipped : ' · 无跳过') + (notApplicable ? ' · 不适用 ' + notApplicable : '') + '</b></div>' +
     '</section>' +
     '<section class="summary">' +
       '<span class="pill high">高危 ' + counts.high + '</span><span class="pill medium">中危 ' + counts.medium + '</span>' +

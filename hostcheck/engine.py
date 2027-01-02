@@ -18,6 +18,11 @@ RE_HIDDEN_SCRIPT = re.compile(r"(?i)\b(mshta|regsvr32)\b.*(https?://|scrobj)")
 RE_DRIVE_ROOT = re.compile(r"^[a-z]:\\?$")
 RE_URL_ARG = re.compile(r"https?://[^\s\"'>]+", re.I)
 
+# R-07：Windows 家庭版没有远程桌面主机功能，EditionID 比较不区分大小写
+WINDOWS_HOME_EDITION_IDS = frozenset({
+    "core", "coresinglelanguage", "corecountryspecific", "coren",
+})
+
 # R-15：浏览器主页 / 启动页 / 默认搜索允许的主流域名（含常见门户与浏览器内置页）
 BROWSER_OK_SUFFIXES = (
     "google.com", "google.com.hk", "google.cn", "bing.com", "baidu.com",
@@ -484,6 +489,7 @@ class _EvalState:
         self.scan_time = scan_time_of(snap)
         self.findings = []
         self.rule_error = {}
+        self.rule_not_applicable = {}
 
     def add(self, rule_id, sev, t, title, brief, conclusion, basis, ev, actions):
         r = rules.BY_ID.get(rule_id)
@@ -684,7 +690,15 @@ class _EvalState:
     # ----- 远程入口：R-07 / R-08 -----
     def eval_remote(self):
         rdp = self.snap.get("rdp") or {}
-        if not rdp.get("hasValue", False):
+        os_info = self.snap.get("os") or {}
+        edition_id = os_info.get("EditionID") if isinstance(os_info, dict) else ""
+        edition_key = edition_id.strip().lower() if isinstance(edition_id, str) else ""
+        if edition_key in WINDOWS_HOME_EDITION_IDS:
+            self.rule_not_applicable["R-07"] = (
+                "当前系统为 Windows 家庭版（EditionID=%s），不提供远程桌面主机功能，"
+                "R-07 不适用，未检测即不计分" % edition_id.strip()
+            )
+        elif not rdp.get("hasValue", False):
             self.rule_error["R-07"] = "未能读取远程桌面配置，未检测即不计分"
         elif rdp.get("denyConnections", 0) == 0:
             fw = rdp.get("firewallRules") or []
@@ -1410,6 +1424,9 @@ def evaluate(snap):
         if not r["implemented"]:
             h["status"] = "skipped"
             h["note"] = r["skipNote"]
+        elif e.rule_not_applicable.get(r["id"]):
+            h["status"] = "not-applicable"
+            h["note"] = e.rule_not_applicable[r["id"]]
         elif by_rule.get(r["id"]):
             h["status"] = "hit"
             h["hitCount"] = len(by_rule[r["id"]])

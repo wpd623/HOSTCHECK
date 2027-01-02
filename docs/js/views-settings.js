@@ -68,6 +68,7 @@ function realMode() { return !!state.real; }
 function realRuleStatus(r) {
   if (r.implemented === false) return { txt: '未实现', cls: '' };
   if (r.status === 'error') return { txt: '未完成', cls: '' };
+  if (r.status === 'not-applicable') return { txt: '不适用', cls: '' };
   var hits = state.findings.filter(function (x) { return x.rule === r.id; });
   if (hits.length) return { txt: '命中 ' + hits.length, cls: 'yes' };
   return { txt: '未命中', cls: '' };
@@ -518,7 +519,13 @@ function rulesLead() {
   var s = state.real.summary || {};
   var skipped = s.skippedRules !== undefined ? s.skippedRules : RULES.filter(function (r) { return r.implemented === false; }).length;
   var checked = s.checkedRules !== undefined ? s.checkedRules : (RULES.length - skipped);
-  if (skipped > 0) return '本次真机采集执行 ' + checked + ' 条规则，另有 ' + skipped + ' 条规则尚未接入、未检测即不计分。' + base;
+  var notApplicable = s.notApplicableRules || 0;
+  if (skipped > 0 || notApplicable > 0) {
+    var lead = '本次真机采集执行 ' + checked + ' 条规则';
+    if (skipped > 0) lead += '，另有 ' + skipped + ' 条规则尚未接入、未检测即不计分';
+    if (notApplicable > 0) lead += (skipped > 0 ? '；另有 ' : '，其中 ') + notApplicable + ' 条在当前 Windows 版本不适用（不计分）';
+    return lead + '。' + base;
+  }
   return '本次真机采集执行 ' + checked + ' 条规则，全部为只读采集与规则判定，无跳过项。' + base;
 }
 
@@ -642,13 +649,16 @@ function reportScanBtnHTML() {
 function realBannerHTML() {
   if (!realMode()) return '';
   var r = state.real, h = r.host || {}, s = r.summary || {};
+  var executed = (s.checkedRules || 0) + ' 条已执行';
+  if ((s.skippedRules || 0) > 0) executed += ' · ' + s.skippedRules + ' 条未实现（不计分）';
+  if ((s.notApplicableRules || 0) > 0) executed += ' · ' + s.notApplicableRules + ' 条不适用（不计分）';
   var rows = [
     '<span class="rb-item"><em>采集主机</em><span class="mono">' + esc(h.hostname || '—') + '</span></span>',
     '<span class="rb-item"><em>系统</em><span>' + esc(h.windows || '—') + ' · ' + esc(h.arch || '—') + '</span></span>',
     '<span class="rb-item"><em>采集权限</em><span>' + (h.elevated ? '管理员（全量采集）' : '普通用户（部分项目可能无法读取）') + '</span></span>',
     '<span class="rb-item"><em>采集时间</em><span>' + esc(r.scannedAt || '—') + '</span></span>',
     '<span class="rb-item"><em>采集工具</em><span>hostcheck v' + esc(r.version || '—') + ' · ' + esc(r.mode || '—') + '</span></span>',
-    '<span class="rb-item"><em>规则执行</em><span>' + (s.checkedRules || 0) + ' 条已执行' + ((s.skippedRules || 0) > 0 ? ' · ' + s.skippedRules + ' 条未实现（不计分）' : ' · 无跳过项') + '</span></span>'
+    '<span class="rb-item"><em>规则执行</em><span>' + executed + '</span></span>'
   ];
   var errs = (r.ruleHits || []).filter(function (x) { return x.status === 'error'; });
   var extra = '';
@@ -675,6 +685,7 @@ function emptyRuleNote(r) {
       return '<div style="margin-top:10px;color:var(--ink-3)">' + esc(nt) + '</div>';
     }
     if (r.status === 'error') return '<div style="margin-top:10px;color:var(--med)">未完成检查：' + esc(r.note || '读取失败，未检测即不计分。') + '</div>';
+    if (r.status === 'not-applicable') return '<div style="margin-top:10px;color:var(--ink-3)">' + esc(r.note || '当前 Windows 版本不适用该规则，未检测即不计分。') + '</div>';
     return '<div style="margin-top:10px;color:var(--ink-3)">本次真机采集中未命中该规则。</div>';
   }
   return '<div style="margin-top:10px;color:var(--ink-3)">本次体检未命中该规则。</div>';
