@@ -191,6 +191,7 @@ Two GitHub Actions workflows are included:
 
 - [CHANGELOG.md](CHANGELOG.md): release history.
 - [ROADMAP.md](ROADMAP.md): maintenance direction and explicit non-goals.
+- [CONTRIBUTING.md](CONTRIBUTING.md): local setup, checks and pull request guidelines.
 
 ## License
 
