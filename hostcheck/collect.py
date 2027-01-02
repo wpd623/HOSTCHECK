@@ -352,6 +352,7 @@ class Collector:
         nt = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion"
         product, _ = reg_get_string(HKLM, nt, "ProductName", WOW64)
         display, _ = reg_get_string(HKLM, nt, "DisplayVersion", WOW64)
+        edition, _ = reg_get_string(HKLM, nt, "EditionID", WOW64)
         build, _ = reg_get_string(HKLM, nt, "CurrentBuildNumber", WOW64)
         ubr_v, ubr_ok = reg_get_dword(HKLM, nt, "UBR", WOW64)
         ubr = str(ubr_v) if ubr_ok else ""
@@ -364,6 +365,7 @@ class Collector:
         arch = {"AMD64": "x64", "X86_64": "x64", "I386": "386", "X86": "386"}.get(arch.upper(), arch.lower())
         return {
             "productName": product,
+            "EditionID": edition,
             "displayVersion": display,
             "build": build,
             "ubr": ubr,

@@ -1356,9 +1356,10 @@ class _EvalState:
         self.add("R-18", "info", self.scan_time, title, brief,
             "本项为上下文提示，不参与扣分。系统版本与 UBR 号用于标注当前补丁级别，便于结合漏洞公告判断风险；"
             "本工具不联网比对最新累积更新，实际是否已安装最新补丁请以 Windows 更新页面为准。",
-            "规则 R-18 读取 HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion 下的 ProductName、DisplayVersion、"
+            "规则 R-18 读取 HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion 下的 ProductName、EditionID、DisplayVersion、"
             "CurrentBuildNumber 与 UBR，按内置版本表标注支持状态并作为提示类发现输出；不联网比对补丁，不参与扣分。",
             [["产品名称", _or_dash(o.get("productName", ""))],
+             ["版本标识（EditionID）", _or_dash(o.get("EditionID", ""))],
              ["显示版本", _or_dash(o.get("displayVersion", ""))],
              ["内部版本", _or_dash(build)],
              ["累计更新 UBR", _or_dash(str(o.get("ubr", "")))],

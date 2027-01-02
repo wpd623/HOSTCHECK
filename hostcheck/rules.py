@@ -124,8 +124,8 @@ ALL = [
     },
     {
         "id": "R-18", "cat": "trace", "sev": "info", "name": "系统版本与补丁",
-        "source": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion（ProductName、DisplayVersion、CurrentBuildNumber、UBR）",
-        "desc": "读取系统版本、内部版本与 UBR 号，按内置版本表标注支持状态并作为上下文提示输出；不联网比对最新累积更新，仅作提示、不参与扣分。",
+        "source": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion（ProductName、EditionID、DisplayVersion、CurrentBuildNumber、UBR）",
+        "desc": "读取系统版本、版本标识（EditionID）、内部版本与 UBR 号，按内置版本表标注支持状态并作为上下文提示输出；不联网比对最新累积更新，仅作提示、不参与扣分。",
         "attack": "", "implemented": True, "skipNote": "",
     },
 ]

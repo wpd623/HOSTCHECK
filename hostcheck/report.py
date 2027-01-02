@@ -56,6 +56,7 @@ def build_report(snap, findings, hits, version, mode="live（真实采集）"):
         "host": {
             "windows": win,
             "productName": o.get("productName", ""),
+            "EditionID": o.get("EditionID", ""),
             "displayVersion": o.get("displayVersion", ""),
             "build": o.get("build", ""),
             "ubr": o.get("ubr", ""),
