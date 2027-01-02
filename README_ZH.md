@@ -157,6 +157,7 @@ hostcheck-release/
 - 程序不发送遥测数据，不访问外部网络，不上传报告。
 - 历史记录与报告默认保存在程序目录，`data/` 和 `hostcheck-report.json` 已加入 `.gitignore`。
 - 在线演示为纯静态页面，使用内置示例数据，不读取真实系统信息。
+- 如需私下报告安全问题，请查看 [SECURITY.md](SECURITY.md)。
 
 ## 常见问题
 
