@@ -42,6 +42,10 @@ jobs:
         shell: pwsh
         run: python -m compileall -q app.py hostcheck
 
+      - name: Rule unit tests
+        shell: pwsh
+        run: python -m unittest discover -s tests -v
+
       - name: JavaScript syntax check
         shell: pwsh
         run: |
