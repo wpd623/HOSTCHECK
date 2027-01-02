@@ -191,6 +191,7 @@ Defender 排除项受篡改保护，普通用户读取会被拒绝。此时程�
 
 - [CHANGELOG.md](CHANGELOG.md)：版本变更记录。
 - [ROADMAP.md](ROADMAP.md)：后续维护方向与明确不做的事项。
+- [CONTRIBUTING.md](CONTRIBUTING.md)：本地运行、提交前检查与 Pull Request 指南。
 
 ## License
 
